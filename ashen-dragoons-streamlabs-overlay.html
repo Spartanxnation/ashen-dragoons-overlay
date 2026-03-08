@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ashen Dragoons Streamlabs Versus Overlay</title>
+  <style>
+    :root {
+      --bg-dark: rgba(7, 7, 9, 0.92);
+      --panel: rgba(15, 15, 18, 0.96);
+      --soft: rgba(255,255,255,0.08);
+      --line: rgba(255,255,255,0.14);
+      --red: #d51d27;
+      --red2: #ff434b;
+      --gold: #f2ca71;
+      --text: #f8f8f8;
+      --muted: rgba(255,255,255,0.62);
+      --shadow: 0 20px 60px rgba(0,0,0,0.42);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background: transparent;
+    }
+
+    body {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 18px;
+      padding: 18px;
+      background:
+        radial-gradient(circle at top left, rgba(255,67,75,0.18), transparent 26%),
+        radial-gradient(circle at bottom right, rgba(255,255,255,0.05), transparent 24%),
+        #050505;
+    }
+
+    body.overlay-only {
+      grid-template-columns: 1fr;
+      padding: 0;
+      background: transparent;
+    }
+
+    .panel, .overlay {
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      background: var(--panel);
+      min-height: calc(100vh - 36px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.overlay-only .panel { display: none; }
+
+    .header {
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
+    }
+
+    .kicker {
+      font-size: 12px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.58);
+      margin-bottom: 8px;
+    }
+
+    h1,h2,h3,p { margin: 0; }
+
+    .panel-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: auto;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    .row-2, .row-3 {
+      display: grid;
+      gap: 10px;
+    }
+
+    .row-2 { grid-template-columns: 1fr 1fr; }
+    .row-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,0.35);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: rgba(255,67,75,0.56);
+      box-shadow: 0 0 0 3px rgba(255,67,75,0.14);
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: white;
+      background: rgba(255,255,255,0.1);
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button.red { background: linear-gradient(135deg, var(--red), var(--red2)); }
+    button.dark { background: rgba(255,255,255,0.08); }
+    button.gold { background: linear-gradient(135deg, #8b6816, var(--gold)); color: #241700; }
+
+    .rounds {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .round-row {
+      display: grid;
+      grid-template-columns: 56px 1fr 28px 1fr;
+      gap: 8px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 8px;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .round-tag {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: rgba(255,255,255,0.55);
+      text-align: center;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .note {
+      font-size: 12px;
+      line-height: 1.5;
+      color: rgba(255,255,255,0.56);
+    }
+
+    .overlay {
+      min-height: calc(100vh - 36px);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at top center, rgba(255,67,75,0.2), transparent 30%),
+        linear-gradient(135deg, rgba(11,11,13,0.96), rgba(35,5,8,0.95));
+    }
+
+    .overlay.transparent {
+      background: transparent;
+      box-shadow: none;
+      border-color: rgba(255,255,255,0.07);
+    }
+
+    body.overlay-only .overlay {
+      min-height: 100vh;
+      border-radius: 0;
+      border: 0;
+      padding: 26px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+    }
+
+    .event-title {
+      font-size: clamp(28px, 4vw, 54px);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .pill {
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .pill.gold {
+      background: rgba(242,202,113,0.18);
+      border-color: rgba(242,202,113,0.4);
+      color: #ffeab0;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 140px 1fr;
+      gap: 18px;
+      align-items: center;
+      margin: 18px 0;
+    }
+
+    .player-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      background: rgba(255,255,255,0.06);
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+
+    .player-card.leading {
+      transform: scale(1.015);
+      border-color: rgba(255,67,75,0.38);
+      background: rgba(255,67,75,0.08);
+    }
+
+    .player-card.winner {
+      border-color: rgba(242,202,113,0.5);
+      background: rgba(242,202,113,0.12);
+    }
+
+    .player-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .side-label {
+      font-size: 12px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.56);
+      margin-bottom: 8px;
+    }
+
+    .player-name {
+      font-size: clamp(28px, 4vw, 68px);
+      font-weight: 900;
+      line-height: .95;
+      word-break: break-word;
+    }
+
+    .flare {
+      font-size: 34px;
+      line-height: 1;
+      min-width: 34px;
+      text-align: center;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .stat {
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      background: rgba(0,0,0,0.28);
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: rgba(255,255,255,0.52);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: clamp(28px, 3vw, 54px);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .vs-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .vs-circle {
+      width: 84px;
+      height: 84px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,67,75,0.38);
+      background: rgba(255,67,75,0.14);
+      font-size: 36px;
+    }
+
+    .vs-text {
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: 0.32em;
+      padding-left: .32em;
+    }
+
+    .tracker {
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      background: rgba(0,0,0,0.22);
+      padding: 18px;
+    }
+
+    .tracker-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tracker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .round-card {
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.05);
+      padding: 12px;
+    }
+
+    .round-card.left { background: rgba(255,67,75,0.12); border-color: rgba(255,67,75,0.28); }
+    .round-card.right { background: rgba(255,255,255,0.10); }
+
+    .mini {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: rgba(255,255,255,0.56);
+    }
+
+    .round-score {
+      margin-top: 10px;
+      font-size: 28px;
+      font-weight: 900;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media (max-width: 1100px) {
+      body { grid-template-columns: 1fr; }
+      .panel { min-height: auto; }
+      .overlay { min-height: 760px; }
+      .scoreboard { grid-template-columns: 1fr; }
+      .vs-block { order: -1; }
+    }
+  </style>
+</head>
+<body>
+  <section class="panel">
+    <div class="header">
+      <div class="kicker">Ashen Dragoons</div>
+      <h2>Streamlabs Versus Controls</h2>
+    </div>
+    <div class="panel-body">
+      <div class="field-group">
+        <label for="eventName">Event Title</label>
+        <input id="eventName" type="text" value="ASHEN DRAGOONS VERSUS" />
+      </div>
+
+      <div class="row-2">
+        <div class="field-group">
+          <label for="leftName">Left Player</label>
+          <input id="leftName" type="text" value="Blader 1" />
+        </div>
+        <div class="field-group">
+          <label for="rightName">Right Player</label>
+          <input id="rightName" type="text" value="Blader 2" />
+        </div>
+      </div>
+
+      <div class="row-3">
+        <div class="field-group">
+          <label for="bestOf">Best Of</label>
+          <input id="bestOf" type="number" min="1" step="2" value="5" />
+        </div>
+        <div class="field-group">
+          <label>Transparent Mode</label>
+          <button id="transparentBtn" class="dark">Off</button>
+        </div>
+        <div class="field-group">
+          <label>Overlay View</label>
+          <button id="overlayBtn" class="dark">Open Overlay</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Round Points</label>
+        <div id="rounds" class="rounds"></div>
+      </div>
+
+      <div class="actions">
+        <button id="addRoundBtn" class="dark">Add Round</button>
+        <button id="swapBtn" class="dark">Swap Sides</button>
+        <button id="resetBtn" class="red">Reset Scores</button>
+        <button id="saveBtn" class="gold">Save</button>
+      </div>
+
+      <p class="note">
+        In Streamlabs Desktop, add this as a browser/local file source. Use the normal file to control it, and use the same file with <strong>?overlay=1</strong> for the clean overlay-only version.
+      </p>
+    </div>
+  </section>
+
+  <section class="overlay" id="overlay">
+    <div class="topbar">
+      <div>
+        <div class="kicker">Ashen Dragoons</div>
+        <div class="event-title" id="displayEvent">ASHEN DRAGOONS VERSUS</div>
+      </div>
+      <div class="pill" id="bestOfPill">Best of 5</div>
+    </div>
+
+    <div class="scoreboard">
+      <article class="player-card" id="leftCard">
+        <div class="player-meta">
+          <div>
+            <div class="side-label">Left Side</div>
+            <div class="player-name" id="displayLeftName">Blader 1</div>
+          </div>
+          <div class="flare" id="leftFlare"></div>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label">Round Wins</div>
+            <div class="stat-value" id="leftWins">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Point Total</div>
+            <div class="stat-value" id="leftTotal">0</div>
+          </div>
+        </div>
+      </article>
+
+      <div class="vs-block">
+        <div class="vs-circle">🔥</div>
+        <div class="vs-text">VS</div>
+      </div>
+
+      <article class="player-card" id="rightCard">
+        <div class="player-meta">
+          <div class="flare" id="rightFlare"></div>
+          <div style="margin-left:auto;text-align:right;">
+            <div class="side-label">Right Side</div>
+            <div class="player-name" id="displayRightName">Blader 2</div>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label">Round Wins</div>
+            <div class="stat-value" id="rightWins">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Point Total</div>
+            <div class="stat-value" id="rightTotal">0</div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <section class="tracker">
+      <div class="tracker-head">
+        <h3>Round Tracker</h3>
+        <div class="pill" id="statusPill">Match Live</div>
+      </div>
+      <div class="tracker-grid" id="trackerGrid"></div>
+    </section>
+  </section>
+
+  <script>
+    const storageKey = 'ashenDragoonsStreamlabsOverlayState';
+    const state = {
+      eventName: 'ASHEN DRAGOONS VERSUS',
+      leftName: 'Blader 1',
+      rightName: 'Blader 2',
+      bestOf: 5,
+      transparent: false,
+      rounds: [
+        { left: 1, right: 0 },
+        { left: 0, right: 1 },
+        { left: '', right: '' },
+        { left: '', right: '' },
+        { left: '', right: '' }
+      ]
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      eventName: $('eventName'),
+      leftName: $('leftName'),
+      rightName: $('rightName'),
+      bestOf: $('bestOf'),
+      rounds: $('rounds'),
+      trackerGrid: $('trackerGrid'),
+      displayEvent: $('displayEvent'),
+      displayLeftName: $('displayLeftName'),
+      displayRightName: $('displayRightName'),
+      bestOfPill: $('bestOfPill'),
+      leftWins: $('leftWins'),
+      rightWins: $('rightWins'),
+      leftTotal: $('leftTotal'),
+      rightTotal: $('rightTotal'),
+      leftCard: $('leftCard'),
+      rightCard: $('rightCard'),
+      leftFlare: $('leftFlare'),
+      rightFlare: $('rightFlare'),
+      statusPill: $('statusPill'),
+      transparentBtn: $('transparentBtn'),
+      overlayBtn: $('overlayBtn'),
+      addRoundBtn: $('addRoundBtn'),
+      swapBtn: $('swapBtn'),
+      resetBtn: $('resetBtn'),
+      saveBtn: $('saveBtn'),
+      overlay: $('overlay')
+    };
+
+    function toNum(v) { return Number(v) || 0; }
+    function roundsToWin() { return Math.ceil(Math.max(1, Number(state.bestOf) || 1) / 2); }
+
+    function saveState() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(storageKey);
+      if (!saved) return;
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') Object.assign(state, parsed);
+      } catch (e) {}
+    }
+
+    function renderRoundEditor() {
+      els.rounds.innerHTML = '';
+      state.rounds.forEach((round, index) => {
+        const row = document.createElement('div');
+        row.className = 'round-row';
+        row.innerHTML = `
+          <div class="round-tag">R${index + 1}</div>
+          <input type="number" min="0" inputmode="numeric" value="${round.left}" data-index="${index}" data-side="left">
+          <div style="text-align:center;color:rgba(255,255,255,0.45)">-</div>
+          <input type="number" min="0" inputmode="numeric" value="${round.right}" data-index="${index}" data-side="right">
+        `;
+        els.rounds.appendChild(row);
+      });
+
+      els.rounds.querySelectorAll('input').forEach((input) => {
+        input.addEventListener('input', (e) => {
+          const index = Number(e.target.dataset.index);
+          const side = e.target.dataset.side;
+          state.rounds[index][side] = e.target.value === '' ? '' : Math.max(0, Number(e.target.value));
+          render();
+        });
+      });
+    }
+
+    function renderTracker() {
+      els.trackerGrid.innerHTML = '';
+      state.rounds.forEach((round, index) => {
+        const l = toNum(round.left);
+        const r = toNum(round.right);
+        const cls = l === r ? '' : l > r ? 'left' : 'right';
+        const card = document.createElement('div');
+        card.className = `round-card ${cls}`;
+        card.innerHTML = `
+          <div class="mini">Round ${index + 1}</div>
+          <div class="round-score">
+            <span>${round.left === '' ? '-' : round.left}</span>
+            <span>${round.right === '' ? '-' : round.right}</span>
+          </div>
+        `;
+        els.trackerGrid.appendChild(card);
+      });
+    }
+
+    function render() {
+      const leftTotal = state.rounds.reduce((sum, r) => sum + toNum(r.left), 0);
+      const rightTotal = state.rounds.reduce((sum, r) => sum + toNum(r.right), 0);
+      const leftWins = state.rounds.filter(r => toNum(r.left) > toNum(r.right)).length;
+      const rightWins = state.rounds.filter(r => toNum(r.right) > toNum(r.left)).length;
+      const need = roundsToWin();
+
+      let leader = 'tie';
+      if (leftWins > rightWins) leader = 'left';
+      else if (rightWins > leftWins) leader = 'right';
+      else if (leftTotal > rightTotal) leader = 'left';
+      else if (rightTotal > leftTotal) leader = 'right';
+
+      let winner = null;
+      if (leftWins >= need) winner = 'left';
+      if (rightWins >= need) winner = 'right';
+
+      els.eventName.value = state.eventName;
+      els.leftName.value = state.leftName;
+      els.rightName.value = state.rightName;
+      els.bestOf.value = state.bestOf;
+
+      els.displayEvent.textContent = state.eventName || 'ASHEN DRAGOONS VERSUS';
+      els.displayLeftName.textContent = state.leftName || 'Blader 1';
+      els.displayRightName.textContent = state.rightName || 'Blader 2';
+      els.bestOfPill.textContent = `Best of ${state.bestOf}`;
+
+      els.leftWins.textContent = leftWins;
+      els.rightWins.textContent = rightWins;
+      els.leftTotal.textContent = leftTotal;
+      els.rightTotal.textContent = rightTotal;
+
+      els.leftCard.classList.toggle('leading', leader === 'left' && !winner);
+      els.rightCard.classList.toggle('leading', leader === 'right' && !winner);
+      els.leftCard.classList.toggle('winner', winner === 'left');
+      els.rightCard.classList.toggle('winner', winner === 'right');
+
+      els.leftFlare.textContent = winner === 'left' ? '👑' : leader === 'left' ? '🔥' : '';
+      els.rightFlare.textContent = winner === 'right' ? '👑' : leader === 'right' ? '🔥' : '';
+
+      if (winner === 'left') {
+        els.statusPill.textContent = `Winner: ${state.leftName}`;
+        els.statusPill.classList.add('gold');
+      } else if (winner === 'right') {
+        els.statusPill.textContent = `Winner: ${state.rightName}`;
+        els.statusPill.classList.add('gold');
+      } else {
+        els.statusPill.textContent = `Match Live · First to ${need}`;
+        els.statusPill.classList.remove('gold');
+      }
+
+      els.overlay.classList.toggle('transparent', !!state.transparent);
+      els.transparentBtn.textContent = state.transparent ? 'On' : 'Off';
+
+      renderRoundEditor();
+      renderTracker();
+      saveState();
+    }
+
+    function applyUrlMode() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('overlay') === '1') {
+        document.body.classList.add('overlay-only');
+        state.transparent = true;
+      }
+    }
+
+    els.eventName.addEventListener('input', e => { state.eventName = e.target.value; render(); });
+    els.leftName.addEventListener('input', e => { state.leftName = e.target.value; render(); });
+    els.rightName.addEventListener('input', e => { state.rightName = e.target.value; render(); });
+    els.bestOf.addEventListener('input', e => {
+      const raw = Math.max(1, Number(e.target.value) || 1);
+      state.bestOf = raw % 2 === 0 ? raw + 1 : raw;
+      render();
+    });
+
+    els.addRoundBtn.addEventListener('click', () => {
+      state.rounds.push({ left: '', right: '' });
+      render();
+    });
+
+    els.swapBtn.addEventListener('click', () => {
+      const oldLeft = state.leftName;
+      state.leftName = state.rightName;
+      state.rightName = oldLeft;
+      state.rounds = state.rounds.map(r => ({ left: r.right, right: r.left }));
+      render();
+    });
+
+    els.resetBtn.addEventListener('click', () => {
+      state.rounds = state.rounds.map(() => ({ left: '', right: '' }));
+      render();
+    });
+
+    els.transparentBtn.addEventListener('click', () => {
+      state.transparent = !state.transparent;
+      render();
+    });
+
+    els.saveBtn.addEventListener('click', () => {
+      saveState();
+      els.saveBtn.textContent = 'Saved';
+      setTimeout(() => { els.saveBtn.textContent = 'Save'; }, 1200);
+    });
+
+    els.overlayBtn.addEventListener('click', () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('overlay', '1');
+      window.open(url.toString(), '_blank');
+    });
+
+    loadState();
+    applyUrlMode();
+    render();
+  </script>
+</body>
+</html>
